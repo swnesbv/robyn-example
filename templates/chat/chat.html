@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %} chat message {% endblock %}
+
+{% block content %}
+<h1 class="lead my-3">all chat..</h1>
+
+<div class="card">
+    {% for i in result %}
+    <ul class="list-group list-group-flush">
+        <li class="list-group-item">
+            <sup class="float-end mt-2">{{ i.owner_email }}</sup>
+            {{ i.message }}
+        </li>
+    </ul>
+    {% endfor %}
+
+    <hr>
+    <div class="p-3"><div id="msg"></div></div>
+
+    <div class="card-body mb-3">
+        <form class="card p-2 mb-1" method="POST">
+            <sup class="mt-2 ms-2">message</sup>
+            <div class="card-body">
+                <input name="message" type="text" id="messageinput" class="form-control" value="Lorem ipsum">
+            </div>
+            <div class="card-footer">
+                <input id="btnmsg" type="button" value="send" class="btn btn-sm btn-outline-primary my-2">
+            </div>
+        </form>
+        <div id="target"></div>
+    </div>
+</div>
+
+<script>
+    const add_msg = document.querySelector("#msg");
+    const btnmsg = document.querySelector("#btnmsg");
+    const messageinput = document.getElementById("messageinput");
+
+    const ws_scheme = window.location.protocol === "https:" ? "wss" : "ws";
+    // сервер сам определит автора по JWT — подделать owner нельзя
+    const token = encodeURIComponent("{{ ws_token }}");
+    const ws = new WebSocket(`${ws_scheme}://${window.location.host}/chat/item?token=${token}`);
+
+    ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        if (!data.message) return;
+        // textContent вместо innerHTML — защита от XSS
+        const div = document.createElement("div");
+        div.className = "shadow w-75 list-group-item float-end my-1";
+        const sup = document.createElement("sup");
+        sup.className = "mt-2 m-2";
+        sup.textContent = data.owner_email;
+        div.appendChild(sup);
+        div.appendChild(document.createTextNode(data.message));
+        add_msg.appendChild(div);
+    };
+
+    btnmsg.addEventListener("click", (event) => {
+        event.preventDefault();
+        const message = messageinput.value.trim();
+        if (!message) return;
+        ws.send(JSON.stringify({ message }));
+        messageinput.value = "";
+    });
+</script>
+{% endblock %}

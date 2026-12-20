@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %} detail schedule {% endblock %}
+
+{% block content %}
+<h1 class="container lead my-3">detail schedule</h1>
+
+{% if result %}
+<div class="card">
+    <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+                <span class="badge text-bg-primary">completed</span> {{ result.completed }}
+                <span class="badge text-bg-light">id</span>{{ result.id }}
+                <span class="badge text-bg-light">owner</span>{{ result.owner }}
+            </li>
+            <li class="list-group-item">
+                <span class="badge text-bg-light">start</span> {{ result.st_hour }}
+                <span class="badge text-bg-light">end</span> {{ result.en_hour }}
+            </li>
+        </ul>
+        {% if result.hours %}
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+                <span class="badge text-bg-success">list hours</span>
+                <p>{% for h in result.hours %}{{ h }}, {% endfor %}</p>
+            </li>
+        </ul>
+        {% endif %}
+        {% if result.occupied %}
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+                <span class="badge text-bg-danger">list occupied</span>
+                <p>{% for h in result.occupied %}{{ h }}, {% endfor %}</p>
+            </li>
+        </ul>
+        {% endif %}
+
+        {# одна ветка вместо двух дублирующихся: obj_list считается сервером всегда #}
+        {% for h in obj_list %}
+        <form class="card" method="POST">
+            <div class="card-body">
+                <span class="badge text-bg-light">the beginning of the reception</span> {{ h }}
+                <div class="card-footer action-buttons">
+                    <input required type="hidden" name="date" value="{{ result.st_hour }}" />
+                    <input required type="hidden" name="hour" value="{{ h }}" />
+                    <input type="submit" value="submit" class="btn btn-sm btn-outline-primary mt-2">
+                </div>
+            </div>
+        </form>
+        {% else %}
+        <p class="m-2">свободных часов нет</p>
+        {% endfor %}
+
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">{{ result.title }}</li>
+            <li class="list-group-item">{{ result.description }}</li>
+            <li class="list-group-item">
+                <span class="badge text-bg-light">created</span>
+                <time>{{ result.created_at }}</time>
+            </li>
+            {% if result.modified_at %}
+            <li class="list-group-item">
+                <sup>updated</sup> <time>{{ result.modified_at }}</time>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

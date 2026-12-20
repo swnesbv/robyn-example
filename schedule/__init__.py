@@ -1,0 +1,1 @@
+# Пакет schedule: маршруты — в creat.py и handlers.py, роутер — в router.py.

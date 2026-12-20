@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %} select schedule {% endblock %}
+
+{% block content %}
+<h1 class="container lead my-3">select all schedule</h1>
+
+{% if result %}
+{% for i in result %}
+<div class="card">
+    <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+                <span class="badge text-bg-primary">completed</span> {{ i.completed }}
+                <span class="badge text-bg-light">id</span>{{ i.id }}
+                <span class="badge text-bg-light">owner</span>{{ i.owner }}
+            </li>
+            <li class="list-group-item">
+                <span class="badge text-bg-light">start</span> {{ i.st_hour }}
+                <span class="badge text-bg-light">end</span> {{ i.en_hour }}
+            </li>
+        </ul>
+        {% if i.hours %}
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+                <span class="badge text-bg-success">list hours</span>
+                <p>{% for h in i.hours %}{{ h }}, {% endfor %}</p>
+            </li>
+        </ul>
+        {% endif %}
+        {% if i.occupied %}
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+                <span class="badge text-bg-danger">list occupied</span>
+                <p>{% for h in i.occupied %}{{ h }}, {% endfor %}</p>
+            </li>
+        </ul>
+        {% endif %}
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">{{ i.title }}</li>
+            <li class="list-group-item">{{ i.description }}</li>
+            <li class="list-group-item">
+                <span class="badge text-bg-light">created</span>
+                <time>{{ i.created_at }}</time>
+            </li>
+            {% if i.modified_at %}
+            <li class="list-group-item">
+                <sup>updated</sup> <time>{{ i.modified_at }}</time>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+    <div class="card-footer">
+        <a class="btn btn-outline-primary btn-sm" href="/schedule/detail/{{ i.id }}" role="button">details</a>
+    </div>
+</div>
+<hr>
+{% endfor %}
+{% else %}
+<span class="mt-5">no information available</span>
+{% endif %}
+{% endblock %}

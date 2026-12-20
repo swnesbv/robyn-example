@@ -1,0 +1,9 @@
+robyn[all]==0.88.0
+SQLAlchemy[asyncio]
+asyncpg
+aiosqlite
+pydantic>=2.7
+python-decouple
+PyJWT>=2.10
+Pillow
+Jinja2
